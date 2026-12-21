@@ -94,18 +94,6 @@
     animation: movie-image-shimmer 1.4s linear infinite;
   }
 
-  .slick-prev,
-  .slick-next {
-    z-index: 2;
-  }
-
-  .slick-prev {
-    left: 8px;
-  }
-
-  .slick-next {
-    right: 8px;
-  }
 }
 
 .App {
@@ -118,6 +106,17 @@
   to {
     background-position-x: -200%;
   }
+}
+
+.slick-slider .slick-prev,
+.slick-slider .slick-next {
+  z-index: 2;
+  left: 8px;
+}
+
+.slick-slider .slick-next {
+  right: 8px;
+  left: auto;
 }
 
 @media (prefers-reduced-motion: reduce) {
