@@ -15,7 +15,7 @@ const CategorySection = ({ categories }) => {
             transition={{ delay: index * 0.1 }}
           >
             <Link
-              to={`/categories/${category.name.toLowerCase()}`}
+              to={`/categories/${category.name.toLowerCase().replace(/\s+/g, '-')}`}
               className="block bg-moviebox-gray hover:bg-moviebox-light p-6 rounded-lg text-center transition-all duration-300 transform hover:scale-105"
             >
               <span className="text-4xl mb-2 block">{category.icon}</span>
