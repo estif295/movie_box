@@ -1,16 +1,22 @@
 import React, { useState, useEffect } from 'react';
-import { FaPlay, FaDownload, FaInfoCircle } from 'react-icons/fa';
+import { useNavigate } from 'react-router-dom';
+import { FaPlay, FaInfoCircle } from 'react-icons/fa';
 import { motion, AnimatePresence } from 'framer-motion';
+import MovieImage from './MovieImage';
 
 const HeroSlider = ({ movies }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
+  const navigate = useNavigate();
 
   useEffect(() => {
+    if (movies.length < 2) return undefined;
     const timer = setInterval(() => {
       setCurrentIndex((prev) => (prev + 1) % movies.length);
     }, 5000);
     return () => clearInterval(timer);
   }, [movies.length]);
+
+  if (!movies.length) return null;
 
   const currentMovie = movies[currentIndex];
 
@@ -18,28 +24,15 @@ const HeroSlider = ({ movies }) => {
     if (currentMovie.trailer) {
       window.open(currentMovie.trailer, '_blank', 'noopener,noreferrer');
     } else {
-      window.location.href = `/movie/${currentMovie.id}`;
+      navigate(`/movie/${currentMovie.id}`);
     }
   };
 
-  const handleDownload = () => {
-    const fileContent = `Download placeholder for ${currentMovie.title}`;
-    const blob = new Blob([fileContent], { type: 'text/plain' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `${currentMovie.title.replace(/\s+/g, '_')}_download.txt`;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    URL.revokeObjectURL(url);
-  };
-
   return (
-    <div className="relative h-[80vh] w-full overflow-hidden">
+    <div className="relative h-[72vh] min-h-[480px] max-h-[760px] w-full overflow-hidden">
       <AnimatePresence mode="wait">
         <motion.div
-          key={currentIndex}
+          key={currentMovie.id}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -49,13 +42,15 @@ const HeroSlider = ({ movies }) => {
           <div className="absolute inset-0 bg-gradient-to-r from-black via-transparent to-transparent z-10" />
           <div className="absolute inset-0 bg-gradient-to-t from-moviebox-dark via-transparent to-transparent z-10" />
           
-          <img
+          <MovieImage
             src={currentMovie.backdrop}
-            alt={currentMovie.title}
-            className="w-full h-full object-cover"
+            title={currentMovie.title}
+            type="backdrop"
+            loading="eager"
+            className="h-full w-full"
           />
           
-          <div className="absolute bottom-20 left-8 md:left-16 z-20 max-w-2xl">
+          <div className="absolute bottom-16 left-5 right-5 z-20 max-w-2xl sm:left-8 md:bottom-20 md:left-16">
             <motion.h1
               initial={{ y: 30, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
@@ -101,13 +96,10 @@ const HeroSlider = ({ movies }) => {
               </button>
               <button
                 type="button"
-                onClick={handleDownload}
-                className="btn-secondary flex items-center space-x-2"
+                onClick={() => navigate(`/movie/${currentMovie.id}`)}
+                aria-label={`More information about ${currentMovie.title}`}
+                className="rounded-md bg-gray-800/70 p-3 text-white transition-colors hover:bg-gray-800"
               >
-                <FaDownload />
-                <span>Download</span>
-              </button>
-              <button className="bg-gray-800/50 hover:bg-gray-800 text-white p-3 rounded-md transition-colors">
                 <FaInfoCircle />
               </button>
             </motion.div>
@@ -119,7 +111,10 @@ const HeroSlider = ({ movies }) => {
         {movies.map((_, index) => (
           <button
             key={index}
+            type="button"
             onClick={() => setCurrentIndex(index)}
+            aria-label={`Show ${movies[index].title}`}
+            aria-current={index === currentIndex ? 'true' : undefined}
             className={`w-3 h-3 rounded-full transition-all duration-300 ${
               index === currentIndex ? 'bg-netflix-red w-8' : 'bg-white/50 hover:bg-white'
             }`}

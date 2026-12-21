@@ -1,103 +1,58 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { FaPlay, FaDownload, FaStar } from 'react-icons/fa';
+import { FaPlay } from 'react-icons/fa';
 import { motion } from 'framer-motion';
-// no modal – navigate to detail page instead
+import MovieImage from './MovieImage';
 
 const MovieCard = ({ movie }) => {
-  const [isHovered, setIsHovered] = useState(false);
   const navigate = useNavigate();
 
-  const handleWatchNow = (event) => {
-    event.preventDefault();
-    event.stopPropagation();
-
+  const handleWatchNow = () => {
     if (movie.trailer) {
       window.open(movie.trailer, '_blank', 'noopener,noreferrer');
-    } else {
-      navigate(`/movie/${movie.id}`);
+      return;
     }
-  };
 
-  const handleDownload = (event) => {
-    event.preventDefault();
-    event.stopPropagation();
-
-    const fileContent = `Download placeholder for ${movie.title}`;
-    const blob = new Blob([fileContent], { type: 'text/plain' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `${movie.title.replace(/\s+/g, '_')}_download.txt`;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    URL.revokeObjectURL(url);
+    navigate(`/movie/${movie.id}`);
   };
 
   return (
-    <Link to={`/movie/${movie.id}`}> 
-      <motion.div
-        initial={{ opacity: 0, scale: 0.9 }}
-        animate={{ opacity: 1, scale: 1 }}
-        whileHover={{ scale: 1.05 }}
-        transition={{ duration: 0.3 }}
-        className="relative group cursor-pointer"
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => setIsHovered(false)}
-      >
-        <div className="relative overflow-hidden rounded-lg">
-          <img
+    <motion.article
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.25 }}
+      className="group min-w-0"
+    >
+      <div className="relative overflow-hidden rounded-lg bg-moviebox-gray">
+        <Link to={`/movie/${movie.id}`} aria-label={`View ${movie.title} details`}>
+          <MovieImage
             src={movie.image}
-            alt={movie.title}
-            className="w-full h-[300px] object-cover transition-transform duration-300 group-hover:scale-110"
+            title={movie.title}
+            className="h-full w-full transition-transform duration-300 group-hover:scale-105"
           />
-          
-          <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-          
-          <div className="absolute top-2 right-2 bg-netflix-red text-white px-2 py-1 rounded text-sm">
-            {movie.rating}
-          </div>
-          
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: isHovered ? 1 : 0, y: isHovered ? 0 : 20 }}
-            transition={{ duration: 0.3 }}
-            className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black to-transparent"
-          >
-            <h3 className="font-bold text-lg mb-1">{movie.title}</h3>
-            <div className="flex items-center space-x-2 text-sm mb-2">
-              <span className="text-yellow-500 flex items-center">
-                <FaStar className="mr-1" /> 8.5
-              </span>
-              <span>{movie.year}</span>
-            </div>
-            
-            <div className="flex space-x-2">
-              <button
-                type="button"
-                onClick={handleWatchNow}
-                className="bg-netflix-red hover:bg-red-700 text-white p-2 rounded-full transition-colors"
-              >
-                <FaPlay size={12} />
-              </button>
-              <button
-                type="button"
-                onClick={handleDownload}
-                className="bg-gray-600 hover:bg-gray-700 text-white p-2 rounded-full transition-colors"
-              >
-                <FaDownload size={12} />
-              </button>
-            </div>
-          </motion.div>
-        </div>
-        
-        <div className="mt-2">
-          <h3 className="font-semibold truncate">{movie.title}</h3>
-          <p className="text-sm text-gray-400">{movie.genre.join(' • ')}</p>
-        </div>
-      </motion.div>
-    </Link>
+        </Link>
+        <span className="absolute right-2 top-2 rounded bg-black/75 px-2 py-1 text-xs font-semibold text-white">
+          {movie.rating || 'NR'}
+        </span>
+        <button
+          type="button"
+          onClick={handleWatchNow}
+          aria-label={movie.trailer ? `Watch the ${movie.title} trailer` : `View ${movie.title} details`}
+          className="absolute bottom-3 right-3 flex h-10 w-10 items-center justify-center rounded-full bg-netflix-red text-white opacity-0 shadow-lg transition hover:bg-red-700 focus:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white group-hover:opacity-100"
+        >
+          <FaPlay size={13} />
+        </button>
+      </div>
+
+      <div className="mt-3 min-w-0">
+        <Link to={`/movie/${movie.id}`} className="block truncate font-semibold hover:text-red-400">
+          {movie.title}
+        </Link>
+        <p className="mt-1 truncate text-sm text-gray-400">
+          {movie.year} <span aria-hidden="true">·</span> {movie.genre.join(' · ')}
+        </p>
+      </div>
+    </motion.article>
   );
 };
 
