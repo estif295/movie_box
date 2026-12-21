@@ -7,8 +7,6 @@ const MovieModal = ({ movie, onClose }) => {
   const handleWatchNow = () => {
     if (movie.trailer) {
       window.open(movie.trailer, '_blank', 'noopener,noreferrer');
-    } else {
-      window.alert('Trailer not available yet.');
     }
   };
 
@@ -52,14 +50,16 @@ const MovieModal = ({ movie, onClose }) => {
             </div>
 
             <div className="flex space-x-4 mb-6">
-              <button
-                type="button"
-                onClick={handleWatchNow}
-                className="btn-primary flex items-center space-x-2"
-              >
-                <FaPlay />
-                <span>Watch Now</span>
-              </button>
+              {movie.trailer && (
+                <button
+                  type="button"
+                  onClick={handleWatchNow}
+                  className="btn-primary flex items-center space-x-2"
+                >
+                  <FaPlay />
+                  <span>Watch trailer</span>
+                </button>
+              )}
             </div>
 
             <p className="text-gray-300 mb-4">{movie.description}</p>
