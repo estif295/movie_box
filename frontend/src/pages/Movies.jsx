@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import MovieCard from '../components/MovieCard';
-import { movies } from '../data/mockData';
+import { categories, movies } from '../data/mockData';
 
 const Movies = () => {
   const [filter, setFilter] = useState('all');
@@ -46,10 +46,9 @@ const Movies = () => {
               className="bg-moviebox-gray text-white px-4 py-2 rounded-md focus:outline-none focus:ring-2 focus:ring-netflix-red"
             >
               <option value="all">All Genres</option>
-              <option value="action">Action</option>
-              <option value="sci-fi">Sci-Fi</option>
-              <option value="drama">Drama</option>
-              <option value="crime">Crime</option>
+              {categories.map((category) => (
+                <option key={category.id} value={category.name.toLowerCase()}>{category.name}</option>
+              ))}
             </select>
             
             <select
