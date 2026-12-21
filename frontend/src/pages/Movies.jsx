@@ -1,10 +1,11 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import MovieCard from '../components/MovieCard';
 import { movies } from '../data/mockData';
 
 const Movies = () => {
   const [filter, setFilter] = useState('all');
-  const [sort, setSort] = useState('popularity');
+  const [sort, setSort] = useState('catalog');
+  const [page, setPage] = useState(1);
 
   // apply simple genre filtering (memoized)
   const filteredMovies = useMemo(() => {
@@ -20,51 +21,28 @@ const Movies = () => {
     switch (sort) {
       case 'year':
         return arr.sort((a, b) => b.year - a.year);
-      case 'rating':
-        // no actual rating field in mock data, assume 8.5 constant so keep order
-        return arr;
-      case 'popularity':
+      case 'catalog':
       default:
         return arr;
     }
   }, [filteredMovies, sort]);
 
-  // infinite scroll logic
   const pageSize = 8;
-  const [page, setPage] = useState(1);
-
-  // reset page when filter or sort change
-  useEffect(() => {
-    setPage(1);
-  }, [filter, sort]);
-
-  // visible slice based on page
   const visibleMovies = sortedMovies.slice(0, page * pageSize);
-
-  // scroll handler to load more
-  useEffect(() => {
-    const handleScroll = () => {
-      if (
-        window.innerHeight + window.scrollY >= document.body.offsetHeight - 200 &&
-        visibleMovies.length < sortedMovies.length
-      ) {
-        setPage((p) => p + 1);
-      }
-    };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, [visibleMovies.length, sortedMovies.length]);
 
   return (
     <div className="min-h-screen bg-moviebox-dark pt-20">
       <div className="container-padding py-8">
         <h1 className="text-4xl font-bold mb-8">All Movies</h1>
         
-        <div className="flex justify-between items-center mb-8">
-          <div className="flex space-x-4">
+        <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-wrap gap-3">
             <select
               value={filter}
-              onChange={(e) => setFilter(e.target.value)}
+              onChange={(e) => {
+                setFilter(e.target.value);
+                setPage(1);
+              }}
               className="bg-moviebox-gray text-white px-4 py-2 rounded-md focus:outline-none focus:ring-2 focus:ring-netflix-red"
             >
               <option value="all">All Genres</option>
@@ -76,12 +54,14 @@ const Movies = () => {
             
             <select
               value={sort}
-              onChange={(e) => setSort(e.target.value)}
+              onChange={(e) => {
+                setSort(e.target.value);
+                setPage(1);
+              }}
               className="bg-moviebox-gray text-white px-4 py-2 rounded-md focus:outline-none focus:ring-2 focus:ring-netflix-red"
             >
-              <option value="popularity">Popularity</option>
+              <option value="catalog">Catalog order</option>
               <option value="year">Year</option>
-              <option value="rating">Rating</option>
             </select>
           </div>
           
@@ -93,6 +73,13 @@ const Movies = () => {
             <MovieCard key={movie.id} movie={movie} />
           ))}
         </div>
+        {visibleMovies.length < sortedMovies.length && (
+          <div className="mt-10 text-center">
+            <button type="button" onClick={() => setPage((current) => current + 1)} className="btn-secondary">
+              Load more movies
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );
