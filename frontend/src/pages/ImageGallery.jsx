@@ -1,5 +1,7 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { movies } from '../data/mockData';
+import MovieImage from '../components/MovieImage';
 
 const ImageGallery = () => {
   const pageSize = 12;
@@ -27,14 +29,10 @@ const ImageGallery = () => {
         <p className="text-gray-400 mb-8">Showing {visibleMovies.length} of {movies.length}</p>
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
           {visibleMovies.map(movie => (
-            <div key={movie.id} className="overflow-hidden rounded-lg bg-gray-900">
-              <img
-                src={movie.image}
-                alt={movie.title}
-                className="w-full h-48 object-cover"
-              />
-              <p className="text-white text-center py-2 text-sm truncate">{movie.title}</p>
-            </div>
+            <Link key={movie.id} to={`/movie/${movie.id}`} className="block overflow-hidden rounded-lg bg-gray-900">
+              <MovieImage src={movie.image} title={movie.title} className="aspect-[2/3] w-full" />
+              <p className="truncate py-2 text-center text-sm text-white">{movie.title}</p>
+            </Link>
           ))}
         </div>
       </div>

@@ -23,7 +23,7 @@ const MovieCard = ({ movie }) => {
       transition={{ duration: 0.25 }}
       className="group min-w-0"
     >
-      <div className="relative overflow-hidden rounded-lg bg-moviebox-gray">
+      <div className="relative aspect-[2/3] overflow-hidden rounded-lg bg-moviebox-gray">
         <Link to={`/movie/${movie.id}`} aria-label={`View ${movie.title} details`}>
           <MovieImage
             src={movie.image}

@@ -1,6 +1,7 @@
 import React from 'react';
-import { FaTimes, FaPlay, FaDownload, FaStar } from 'react-icons/fa';
+import { FaTimes, FaPlay } from 'react-icons/fa';
 import { motion, AnimatePresence } from 'framer-motion';
+import MovieImage from './MovieImage';
 
 const MovieModal = ({ movie, onClose }) => {
   const handleWatchNow = () => {
@@ -9,19 +10,6 @@ const MovieModal = ({ movie, onClose }) => {
     } else {
       window.alert('Trailer not available yet.');
     }
-  };
-
-  const handleDownload = () => {
-    const fileContent = `Download placeholder for ${movie.title}`;
-    const blob = new Blob([fileContent], { type: 'text/plain' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `${movie.title.replace(/\s+/g, '_')}_download.txt`;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    URL.revokeObjectURL(url);
   };
 
   return (
@@ -41,18 +29,16 @@ const MovieModal = ({ movie, onClose }) => {
           onClick={(e) => e.stopPropagation()}
         >
           <button
+            type="button"
             onClick={onClose}
+            aria-label="Close movie details"
             className="absolute top-4 right-4 z-10 bg-black/50 hover:bg-black text-white p-2 rounded-full transition-colors"
           >
             <FaTimes />
           </button>
 
           <div className="relative">
-            <img
-              src={movie.backdrop}
-              alt={movie.title}
-              className="w-full h-[300px] object-cover"
-            />
+            <MovieImage src={movie.backdrop} title={movie.title} type="backdrop" className="h-[300px] w-full" />
             <div className="absolute inset-0 bg-gradient-to-t from-moviebox-gray to-transparent" />
           </div>
 
@@ -60,9 +46,6 @@ const MovieModal = ({ movie, onClose }) => {
             <h2 className="text-3xl font-bold mb-2">{movie.title}</h2>
             
             <div className="flex items-center space-x-4 mb-4">
-              <span className="text-yellow-500 flex items-center">
-                <FaStar className="mr-1" /> 8.5/10
-              </span>
               <span>{movie.year}</span>
               <span>{movie.rating}</span>
               <span>{movie.duration}</span>
@@ -76,14 +59,6 @@ const MovieModal = ({ movie, onClose }) => {
               >
                 <FaPlay />
                 <span>Watch Now</span>
-              </button>
-              <button
-                type="button"
-                onClick={handleDownload}
-                className="btn-secondary flex items-center space-x-2"
-              >
-                <FaDownload />
-                <span>Download</span>
               </button>
             </div>
 
