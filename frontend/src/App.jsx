@@ -11,7 +11,7 @@ import ImageGallery from './pages/ImageGallery';
 
 function App() {
   return (
-    <Router>
+    <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <div className="App min-h-screen flex flex-col">
         <Navbar />
         <main className="flex-grow">

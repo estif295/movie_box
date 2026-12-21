@@ -100,11 +100,11 @@
   }
 
   .slick-prev {
-    left: -12px;
+    left: 8px;
   }
 
   .slick-next {
-    right: -12px;
+    right: 8px;
   }
 }
 
